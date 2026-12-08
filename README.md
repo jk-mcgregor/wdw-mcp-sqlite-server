@@ -37,3 +37,19 @@ flowchart LR
     DB -->|Rows / Schema| SERVER
     SERVER -->|JSON-RPC 2.0 Result or Error| CLIENT
     CLIENT -->|Structured Tool Output| AGENT
+
++-------------------+      JSON-RPC 2.0 (stdio)      +-----------------------------+
+| AI Agent / Client | --------------------------------> | server/mcp_sqlite_server.py |
+| (Prompts & Tools) |                                 |  - list_tables              |
++-------------------+                                 |  - describe_schema          |
+          ^                                           |  - run_read_only_query      |
+          |                                           |    (Blocks writes & ';',    |
+          | Structured JSON Response                  |     adds LIMIT 100)         |
+          +-------------------------------------------+--------------+--------------+
+                                                                   |
+                                                       sqlite3 (?mode=ro, uri=True)
+                                                                   v
+                                                        +---------------------+
+                                                        | data/wdw_sample.db  |
+                                                        | (Read-Only SQLite3) |
+                                                        +---------------------+
