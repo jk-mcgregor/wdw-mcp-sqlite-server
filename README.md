@@ -37,6 +37,7 @@ flowchart LR
     DB -->|Rows / Schema| SERVER
     SERVER -->|JSON-RPC 2.0 Result or Error| CLIENT
     CLIENT -->|Structured Tool Output| AGENT
+```
 
 +-------------------+      JSON-RPC 2.0 (stdio)      +-----------------------------+
 | AI Agent / Client | --------------------------------> | server/mcp_sqlite_server.py |
