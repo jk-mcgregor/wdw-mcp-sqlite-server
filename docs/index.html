@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Safe Read-Only SQLite MCP Simulator (GitHub Pages)</title>
+  <title>Safe Read-Only SQLite MCP Simulator</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Free sql.js WebAssembly CDN for in-browser SQLite execution -->
+  <!-- sql.js WebAssembly bundle for client-side SQLite execution -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js" defer></script>
   <script src="mcp_sandbox.js" defer></script>
 </head>
@@ -18,17 +18,57 @@
           AI Agent &rarr; MCP Client &rarr; Read-Only SQLite Server (JSON-RPC 2.0 in WebAssembly)
         </p>
       </div>
-      <span id="db-status-badge" class="badge">Initializing SQLite WASM...</span>
+      <div class="header-actions">
+        <span id="db-status-badge" class="badge">Initializing SQLite WASM...</span>
+        <button id="toggle-runbook-btn" class="btn btn-header" aria-expanded="false" aria-controls="runbook-drawer">
+          Runbook &amp; Repro
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Expandable Runbook & Repro Notes Drawer -->
+  <section id="runbook-drawer" class="runbook-drawer hidden" aria-label="Runbook and Repro Notes">
+    <div class="container">
+      <div class="runbook-drawer-header">
+        <h2>Runbook &amp; Repro Notes</h2>
+        <button id="close-runbook-btn" class="btn btn-secondary btn-small" aria-label="Close Runbook &amp; Repro Notes">
+          Close &times;
+        </button>
+      </div>
+      <p class="runbook-intro">
+        Verification steps for unit tests, read-only URI enforcement, automatic row limits, and browser simulator diagnostics:
+      </p>
+      <div class="runbook-grid">
+        <div class="runbook-panel">
+          <h3>Repro &amp; Verification Steps</h3>
+          <ul>
+            <li><strong>Unit test suite:</strong> Run <code>python3 -m unittest discover -s tests -v</code> to verify JSON-RPC 2.0 framing, read-only enforcement, SQL guardrail rejections, and automatic <code>LIMIT 100</code> injection.</li>
+            <li><strong>Read-only URI check:</strong> Launch the server pointed at a test SQLite database using read-only mode (<code>file:/path/to/test.db?mode=ro</code>) and confirm write attempts (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>, <code>ALTER</code>, <code>ATTACH</code>, <code>PRAGMA</code> mutations) are blocked before or at execution.</li>
+            <li><strong>LIMIT 100 check:</strong> Send a valid <code>SELECT</code> without a <code>LIMIT</code> clause via <code>stdio</code> JSON-RPC and verify the returned row count caps at 100, and inspect whether an explicit smaller limit such as <code>LIMIT 10</code> is preserved.</li>
+            <li><strong>Browser simulator check:</strong> Open the <code>sql.js</code> WebAssembly page over a local HTTP server (avoiding <code>file://</code> origin restrictions where workers or WebAssembly assets can be blocked) and run a sample query to confirm client-side execution matches server guardrail behavior.</li>
+          </ul>
+        </div>
+        <div class="runbook-panel">
+          <h3>Runbook &amp; Troubleshooting</h3>
+          <ul>
+            <li><strong>JSON-RPC stdio framing errors:</strong> Keep <code>stdout</code> strictly reserved for JSON-RPC messages and route diagnostic logs to <code>stderr</code> so stray print statements do not corrupt client parsing.</li>
+            <li><strong>False positives or bypasses in SQL guardrails:</strong> Test multi-statement strings (<code>SELECT 1; DROP TABLE ...</code>), CTEs (<code>WITH ... SELECT ...</code>), comments (<code>--</code>, <code>/* */</code>), and string literals containing SQL keywords so blocked statements are caught reliably without breaking legitimate read queries.</li>
+            <li><strong>Missing or locked SQLite file:</strong> Return structured JSON-RPC error objects with clear messages when the database path does not exist or permissions prevent read access, rather than crashing silently.</li>
+            <li><strong>sql.js WASM load failure in browser:</strong> Inspect the browser network tab for 404 or MIME-type errors on the <code>.wasm</code> asset and confirm the asset path resolves relative to the simulator page.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container main-grid">
     <!-- Left Column: Agent Prompt Simulator & Custom Read-Only SQL Runner -->
     <section class="panel">
       <h2>1. Simulate AI Agent Prompts</h2>
       <p class="help-text">
-        Click a prompt below to see how an AI agent translates a request into an MCP
-        <code>tools/call</code> JSON-RPC 2.0 message and how security guardrails respond:
+        Select a prompt to trace how an agent translates a request into an MCP
+        <code>tools/call</code> JSON-RPC 2.0 message and how security guardrails evaluate it:
       </p>
 
       <div class="prompt-buttons">
@@ -79,7 +119,7 @@ ORDER BY ws.wait_minutes DESC;</textarea>
       <pre id="rpc-request-box" class="code-box">{}</pre>
 
       <h3 class="sub-heading">MCP Server Response</h3>
-      <pre id="rpc-response-box" class="code-box">Click a prompt or run a SQL query to inspect the JSON-RPC exchange.</pre>
+      <pre id="rpc-response-box" class="code-box">Select a prompt or run a SQL query to inspect the JSON-RPC exchange.</pre>
 
       <div id="result-table-container" class="result-table-wrap"></div>
     </section>
@@ -88,10 +128,30 @@ ORDER BY ws.wait_minutes DESC;</textarea>
   <footer class="site-footer">
     <div class="container">
       <p>
-        <strong>Disclaimer:</strong> Independent educational &amp; portfolio project using sample Walt Disney World schema data.
-        Not affiliated with The Walt Disney Company. Runs 100% in your browser via <code>sql.js</code> WebAssembly.
+        <strong>Disclaimer:</strong> Independent educational and portfolio project using sample Walt Disney World schema data.
+        Not affiliated with The Walt Disney Company. Executes client-side via <code>sql.js</code> WebAssembly.
       </p>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-runbook-btn');
+      const closeBtn = document.getElementById('close-runbook-btn');
+      const drawer = document.getElementById('runbook-drawer');
+      if (!toggleBtn || !closeBtn || !drawer) return;
+
+      function setDrawerOpen(isOpen) {
+        drawer.classList.toggle('hidden', !isOpen);
+        toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        setDrawerOpen(drawer.classList.contains('hidden'));
+      });
+
+      closeBtn.addEventListener('click', () => setDrawerOpen(false));
+    })();
+  </script>
 </body>
 </html>
