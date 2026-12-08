@@ -26,6 +26,10 @@ body {
   line-height: 1.5;
 }
 
+.hidden {
+  display: none !important;
+}
+
 .container {
   max-width: 1240px;
   margin: 0 auto;
@@ -56,6 +60,13 @@ body {
   font-size: 0.9rem;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .badge {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
@@ -63,6 +74,82 @@ body {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+/* High-contrast Runbook & Repro Drawer */
+.runbook-drawer {
+  background-color: #131926;
+  color: #e6edf3;
+  border-top: 1px solid #2b3648;
+  border-bottom: 1px solid #2b3648;
+  padding: 1.5rem 0 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.runbook-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.runbook-drawer-header h2 {
+  font-size: 1.2rem;
+  color: #f8fafc;
+}
+
+.runbook-intro {
+  color: #b8c4d4;
+  font-size: 0.92rem;
+  margin-bottom: 1.1rem;
+}
+
+.runbook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.runbook-panel {
+  background-color: #1b2434;
+  border: 1px solid #303f58;
+  border-radius: var(--radius);
+  padding: 1.2rem 1.3rem;
+  color: #dce4ee;
+}
+
+.runbook-panel h3 {
+  color: #79c0ff;
+  font-size: 1.02rem;
+  margin-bottom: 0.7rem;
+}
+
+.runbook-panel ul {
+  padding-left: 1.2rem;
+  line-height: 1.55;
+}
+
+.runbook-panel li {
+  margin-bottom: 0.5rem;
+}
+
+.runbook-panel li:last-child {
+  margin-bottom: 0;
+}
+
+.runbook-panel strong {
+  color: #ffffff;
+}
+
+.runbook-panel code {
+  background-color: #0d121c;
+  color: #9ecbff;
+  border: 1px solid #2a374d;
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86em;
 }
 
 .main-grid {
@@ -118,6 +205,22 @@ body {
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--border);
   transition: all 0.15s ease;
+}
+
+.btn-header {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-header:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #ffffff;
+}
+
+.btn-small {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
 }
 
 .btn-prompt {
