@@ -4,6 +4,7 @@ A zero-cost ($0/month), zero-backend **Model Context Protocol (MCP)** server in 
 
 This repository connects directly to the Walt Disney World attraction wait-time database schema (`parks`, `attractions`, `wait_snapshots`) and ships with `data/wdw_sample.db` so you can test queries and security guardrails immediately.
 
+> **Disclaimer:** This is an independent educational and portfolio data engineering project. It is not affiliated with, endorsed by, or connected to The Walt Disney Company or any of its subsidiaries.
 ---
 
 ## Problem -> Approach -> Engineering Trade-offs
