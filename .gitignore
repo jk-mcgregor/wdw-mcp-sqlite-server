@@ -1,0 +1,7 @@
+# Ignore Python compiled bytecode files and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
