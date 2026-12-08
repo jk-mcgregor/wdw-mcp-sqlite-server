@@ -51,7 +51,7 @@ flowchart LR
 
 ### 1. Build Sample DB & Run Unit Tests
 ```bash
-python data/build_sample_db.py
+python3 data/build_sample_db.py
 pytest
 ```
 
